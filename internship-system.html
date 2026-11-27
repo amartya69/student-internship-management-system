@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Student Internship Management System</title>
+<style>
+:root{--bg:#f3f6f4;--surface:#fff;--ink:#16302b;--muted:#5d726c;--line:#d9e3df;--accent:#0f766e;--accent-ink:#fff;--warn:#b45309;--ok:#15803d;--bad:#b91c1c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1917;--surface:#162623;--ink:#e6f1ee;--muted:#93aaa4;--line:#2a403b;--accent:#2dd4bf;--accent-ink:#06201c;--warn:#fbbf24;--ok:#4ade80;--bad:#f87171;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1917;--surface:#162623;--ink:#e6f1ee;--muted:#93aaa4;--line:#2a403b;--accent:#2dd4bf;--accent-ink:#06201c;--warn:#fbbf24;--ok:#4ade80;--bad:#f87171;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif;display:flex;min-height:100vh}
+aside{width:220px;background:var(--surface);border-right:1px solid var(--line);padding:20px 12px;flex-shrink:0}
+aside h1{font:700 17px/1.3 Georgia,serif;margin:0 8px 18px}
+aside small{display:block;color:var(--muted);font:400 12px system-ui;margin-top:2px}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:10px 12px;border-radius:6px;font:inherit;cursor:pointer}
+nav button:hover{background:var(--bg)}nav button.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
+main{flex:1;padding:28px;min-width:0}
+h2{font:700 24px Georgia,serif;margin:0 0 4px}.sub{color:var(--muted);margin:0 0 20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.stat{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);padding:14px;border-radius:6px}
+.stat b{display:block;font-size:28px}.stat span{color:var(--muted);font-size:13px}
+.bar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+input,select{padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);font:inherit}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;padding:9px 16px;border-radius:6px;font:600 14px inherit;cursor:pointer}
+.btn.ghost{background:none;color:var(--accent);border:1px solid var(--accent)}
+.tw{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:6px}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--muted);font-size:13px}tr:last-child td{border-bottom:0}
+.tag{padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid currentColor}
+.Pending{color:var(--warn)}.Approved,.Active,.Completed{color:var(--ok)}.Rejected{color:var(--bad)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px;max-width:520px}
+.card label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}.card input,.card select{width:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.grid .card{max-width:none}.grid h3{margin:0 0 4px;font-size:16px}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;display:none}
+@media(max-width:700px){body{display:block}aside{width:auto;border:0;border-bottom:1px solid var(--line);padding:12px}nav{display:flex;overflow-x:auto;gap:4px}nav button{white-space:nowrap;width:auto}main{padding:16px}}
+</style>
+</head>
+<body>
+<aside>
+<h1>Internship Manager<small>Student placement portal</small></h1>
+<nav id="nav"></nav>
+</aside>
+<main id="view"></main>
+<div class="toast" id="toast"></div>
+<script>
+var D={
+students:[
+{id:"S101",name:"Aarav Sharma",course:"B.Tech CSE",year:"3rd",email:"aarav@college.edu"},
+{id:"S102",name:"Priya Verma",course:"BCA",year:"2nd",email:"priya@college.edu"},
+{id:"S103",name:"Rohan Gupta",course:"B.Tech IT",year:"3rd",email:"rohan@college.edu"},
+{id:"S104",name:"Sneha Singh",course:"MCA",year:"1st",email:"sneha@college.edu"},
+{id:"S105",name:"Karan Mehta",course:"B.Tech ECE",year:"4th",email:"karan@college.edu"}],
+companies:[
+{id:"C01",name:"TechNova Solutions",city:"Noida",field:"Web Development"},
+{id:"C02",name:"DataBridge Analytics",city:"Gurugram",field:"Data Analysis"},
+{id:"C03",name:"CloudNest Systems",city:"Delhi",field:"Cloud Computing"}],
+internships:[
+{id:"I1",title:"Web Developer Intern",company:"TechNova Solutions",duration:"3 months",stipend:"8000",seats:4},
+{id:"I2",title:"Data Analyst Intern",company:"DataBridge Analytics",duration:"6 months",stipend:"12000",seats:2},
+{id:"I3",title:"Cloud Support Intern",company:"CloudNest Systems",duration:"2 months",stipend:"6000",seats:3}],
+apps:[
+{id:"A1",student:"Aarav Sharma",internship:"Web Developer Intern",date:"2026-11-02",status:"Approved"},
+{id:"A2",student:"Priya Verma",internship:"Data Analyst Intern",date:"2026-11-05",status:"Pending"},
+{id:"A3",student:"Rohan Gupta",internship:"Cloud Support Intern",date:"2026-11-08",status:"Rejected"},
+{id:"A4",student:"Sneha Singh",internship:"Data Analyst Intern",date:"2026-11-12",status:"Pending"},
+{id:"A5",student:"Karan Mehta",internship:"Web Developer Intern",date:"2026-11-15",status:"Approved"}]};
+var pages=["Dashboard","Students","Companies","Internships","Applications","Apply"];
+var cur="Dashboard";
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},2200)}
+function table(h,rows){return '<div class="tw"><table><tr>'+h.map(function(x){return"<th>"+x+"</th>"}).join("")+"</tr>"+rows.join("")+"</table></div>"}
+function nav(){$("nav").innerHTML=pages.map(function(p){return '<button class="'+(p==cur?"on":"")+'" onclick="go(\''+p+'\')">'+p+"</button>"}).join("")}
+function go(p){cur=p;nav();render();location.hash=p}
+function count(s){return D.apps.filter(function(a){return a.status==s}).length}
+function render(){var v=$("view"),h="";
+if(cur=="Dashboard"){
+h='<h2>Dashboard</h2><p class="sub">Overview of internship activity this term.</p><div class="stats">'+
+[["Students",D.students.length],["Companies",D.companies.length],["Open internships",D.internships.length],["Pending applications",count("Pending")],["Approved",count("Approved")]].map(function(s){return'<div class="stat"><b>'+s[1]+"</b><span>"+s[0]+"</span></div>"}).join("")+"</div><h2 style='font-size:18px'>Recent applications</h2><br>"+
+table(["Student","Internship","Date","Status"],D.apps.slice(-4).reverse().map(function(a){return"<tr><td>"+esc(a.student)+"</td><td>"+esc(a.internship)+"</td><td>"+a.date+'</td><td><span class="tag '+a.status+'">'+a.status+"</span></td></tr>"}))}
+else if(cur=="Students"){
+h='<h2>Students</h2><p class="sub">Registered students looking for internships.</p><div class="bar"><input id="q" placeholder="Search by name or course" oninput="filt()"><button class="btn" onclick="addStu()">Add student</button></div><div id="tb"></div>';v.innerHTML=h;filt();return}
+else if(cur=="Companies"){
+h='<h2>Companies</h2><p class="sub">Partner organisations offering internships.</p><div class="grid">'+D.companies.map(function(c){return'<div class="card"><h3>'+esc(c.name)+"</h3><div style='color:var(--muted)'>"+esc(c.field)+"<br>"+esc(c.city)+"</div></div>"}).join("")+"</div>"}
+else if(cur=="Internships"){
+h='<h2>Internships</h2><p class="sub">Positions currently open for applications.</p>'+table(["ID","Title","Company","Duration","Stipend (INR)","Seats"],D.internships.map(function(i){return"<tr><td>"+i.id+"</td><td>"+esc(i.title)+"</td><td>"+esc(i.company)+"</td><td>"+i.duration+"</td><td>"+i.stipend+"</td><td>"+i.seats+"</td></tr>"}))}
+else if(cur=="Applications"){
+h='<h2>Applications</h2><p class="sub">Review and update application status.</p>'+table(["Student","Internship","Date","Status","Action"],D.apps.map(function(a,i){return"<tr><td>"+esc(a.student)+"</td><td>"+esc(a.internship)+"</td><td>"+a.date+'</td><td><span class="tag '+a.status+'">'+a.status+'</span></td><td><button class="btn ghost" onclick="setS('+i+',\'Approved\')">Approve</button> <button class="btn ghost" onclick="setS('+i+',\'Rejected\')">Reject</button></td></tr>'}))}
+else{
+h='<h2>Apply for internship</h2><p class="sub">Submit a new application for a student.</p><div class="card"><label>Student</label><select id="as">'+D.students.map(function(s){return"<option>"+esc(s.name)+"</option>"}).join("")+'</select><label>Internship</label><select id="ai">'+D.internships.map(function(s){return"<option>"+esc(s.title)+"</option>"}).join("")+'</select><label>Application date</label><input id="ad" type="date" value="2026-11-27"><br><br><button class="btn" onclick="submitApp()">Submit application</button></div>'}
+v.innerHTML=h}
+function filt(){var q=($("q").value||"").toLowerCase();
+$("tb").innerHTML=table(["ID","Name","Course","Year","Email"],D.students.filter(function(s){return(s.name+s.course).toLowerCase().indexOf(q)>-1}).map(function(s){return"<tr><td>"+s.id+"</td><td>"+esc(s.name)+"</td><td>"+esc(s.course)+"</td><td>"+s.year+"</td><td>"+esc(s.email)+"</td></tr>"}))}
+function addStu(){var n=prompt("Student name");if(!n)return;var c=prompt("Course","B.Tech CSE")||"B.Tech CSE";
+D.students.push({id:"S"+(101+D.students.length),name:n,course:c,year:"1st",email:n.split(" ")[0].toLowerCase()+"@college.edu"});filt();toast("Student added")}
+function setS(i,s){D.apps[i].status=s;render();toast("Application "+s.toLowerCase())}
+function submitApp(){D.apps.push({id:"A"+(D.apps.length+1),student:$("as").value,internship:$("ai").value,date:$("ad").value,status:"Pending"});toast("Application submitted");go("Applications")}
+var h0=location.hash.slice(1);if(pages.indexOf(h0)>-1)cur=h0;
+nav();render();
+</script>
+</body>
+</html>
